@@ -1,0 +1,7 @@
+- name: Download image 
+  hosts: pve
+  become: true
+  gather_facts: false
+  
+  roles:
+    - download_cloud_image

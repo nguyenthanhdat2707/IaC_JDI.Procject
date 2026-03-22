@@ -1,0 +1,7 @@
+pve_capacity_weight: 100
+pve_max_vm_count: 8
+pve_reserved_ram_gb: 6
+pve_ballooning_target: 85
+pve_preferred_roles:
+  - control-plane
+  - worker

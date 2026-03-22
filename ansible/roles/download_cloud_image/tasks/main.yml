@@ -1,0 +1,31 @@
+---
+- name: Check required variables
+  ansible.builtin.assert:
+    that:
+      - img_url is defined
+      - img_name is defined
+      - img_storage_dir is defined
+    fail_msg: "Thiếu biến img_url, img_name hoặc img_storage_dir"
+
+- name: Ensure image storage directory exists
+  ansible.builtin.file:
+    path: "{{ img_storage_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download cloud image
+  ansible.builtin.get_url:
+    url: "{{ img_url }}"
+    dest: "{{ img_storage_dir }}/{{ img_name }}"
+    mode: "0644"
+    force: "{{ img_force_download }}"
+    timeout: 120
+
+- name: Check downloaded image
+  ansible.builtin.stat:
+    path: "{{ img_storage_dir }}/{{ img_name }}"
+  register: img_file
+
+- name: Show image status
+  ansible.builtin.debug:
+    msg: "file={{ img_file.stat.path }}, exists={{ img_file.stat.exists }}, size={{ img_file.stat.size | default('unknown') }}"

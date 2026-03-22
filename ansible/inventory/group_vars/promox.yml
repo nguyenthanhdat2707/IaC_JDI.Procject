@@ -1,0 +1,9 @@
+
+proxmox_default_bridge: "vmbr0"
+proxmox_default_storage: "local-lvm"
+proxmox_snippet_storage: "local"
+proxmox_ci_user: "ubuntu"
+img_url: "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+img_name: "noble-server-cloudimg-amd64.img"
+img_storage_dir: "/root/cloud-images"
+img_force_download: false
