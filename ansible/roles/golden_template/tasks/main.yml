@@ -1,0 +1,118 @@
+---
+- name: Check required variables
+  ansible.builtin.assert:
+    that:
+      - template_vmid is defined
+      - template_name is defined
+      - img_path is defined
+      - template_bridge is defined
+      - template_disk_storage is defined
+      - template_ci_storage is defined
+      - template_memory is defined
+      - template_cores is defined
+    fail_msg: "Thiếu biến template_* hoặc img_path"
+
+- name: Check cloud image exists
+  ansible.builtin.stat:
+    path: "{{ img_path }}"
+  register: cloud_img
+
+- name: Stop if cloud image is missing
+  ansible.builtin.fail:
+    msg: "Không thấy file {{ img_path }}"
+  when: not cloud_img.stat.exists
+
+- name: Check whether VMID already exists
+  ansible.builtin.stat:
+    path: "/etc/pve/qemu-server/{{ template_vmid }}.conf"
+  register: vm_conf
+
+- name: Stop if VMID already exists
+  ansible.builtin.fail:
+    msg: "VMID {{ template_vmid }} đã tồn tại, hãy đổi VMID hoặc xóa VM/template cũ trước"
+  when: vm_conf.stat.exists
+
+- name: Create VM shell
+  ansible.builtin.command:
+    argv:
+      - qm
+      - create
+      - "{{ template_vmid | string }}"
+      - --name
+      - "{{ template_name }}"
+      - --memory
+      - "{{ template_memory | string }}"
+      - --cores
+      - "{{ template_cores | string }}"
+      - --net0
+      - "virtio,bridge={{ template_bridge }}"
+      - --scsihw
+      - "virtio-scsi-pci"
+
+- name: Import cloud image
+  ansible.builtin.command:
+    argv:
+      - qm
+      - importdisk
+      - "{{ template_vmid | string }}"
+      - "{{ img_path }}"
+      - "{{ template_disk_storage }}"
+
+- name: Attach imported disk as scsi0
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ template_vmid | string }}"
+      - --scsi0
+      - "{{ template_disk_storage }}:vm-{{ template_vmid }}-disk-0"
+
+- name: Add cloud-init drive
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ template_vmid | string }}"
+      - --ide2
+      - "{{ template_ci_storage }}:cloudinit"
+
+- name: Set boot order
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ template_vmid | string }}"
+      - --boot
+      - "order=scsi0"
+
+- name: Set serial console
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ template_vmid | string }}"
+      - --serial0
+      - socket
+      - --vga
+      - serial0
+
+- name: Show VM config
+  ansible.builtin.command:
+    argv:
+      - qm
+      - config
+      - "{{ template_vmid | string }}"
+  register: vm_config_result
+  changed_when: false
+
+- name: Print VM config
+  ansible.builtin.debug:
+    var: vm_config_result.stdout_lines
+
+- name: Convert VM to template
+  ansible.builtin.command:
+    argv:
+      - qm
+      - template
+      - "{{ template_vmid | string }}"
+  when: template_convert_to_template | bool

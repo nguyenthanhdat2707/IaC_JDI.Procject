@@ -1,0 +1,7 @@
+- name: create golden template
+  hosts: pve1
+  become: true
+  gather_facts: false
+
+  roles:
+    - golden_template

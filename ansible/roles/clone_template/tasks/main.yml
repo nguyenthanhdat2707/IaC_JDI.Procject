@@ -1,0 +1,222 @@
+---
+- name: Load VM list for this node
+  ansible.builtin.set_fact:
+    node_vms: "{{ vms | default({}) }}"
+
+- name: Skip node if no VMs are defined
+  ansible.builtin.debug:
+    msg: "No VMs defined for host {{ inventory_hostname }}, skipping."
+  when: node_vms | length == 0
+
+- name: Check template exists
+  ansible.builtin.stat:
+    path: "/etc/pve/qemu-server/{{ template_vmid }}.conf"
+  register: template_conf
+  when: node_vms | length > 0
+
+- name: Stop if template VMID does not exist
+  ansible.builtin.fail:
+    msg: "Không thấy template VMID {{ template_vmid }}"
+  when:
+    - node_vms | length > 0
+    - not template_conf.stat.exists
+
+- name: Check controller SSH public key exists
+  ansible.builtin.stat:
+    path: "{{ controller_ssh_pubkey_file }}"
+  delegate_to: localhost
+  become: false
+  register: controller_pubkey
+  when: node_vms | length > 0
+
+- name: Stop if controller SSH public key is missing
+  ansible.builtin.fail:
+    msg: "Không thấy public key trên máy chạy playbook: {{ controller_ssh_pubkey_file }}"
+  when:
+    - node_vms | length > 0
+    - not controller_pubkey.stat.exists
+
+- name: Ensure .ssh directory exists on Proxmox node
+  ansible.builtin.file:
+    path: /root/.ssh
+    state: directory
+    mode: "0700"
+  when: node_vms | length > 0
+
+- name: Copy SSH public key from controller to Proxmox node
+  ansible.builtin.copy:
+    src: "{{ controller_ssh_pubkey_file }}"
+    dest: "{{ proxmox_ssh_pubkey_file }}"
+    mode: "0600"
+  when: node_vms | length > 0
+
+- name: Check whether target VMID already exists
+  ansible.builtin.stat:
+    path: "/etc/pve/qemu-server/{{ item.value.vmid }}.conf"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: target_vm_stats
+  when: node_vms | length > 0
+
+- name: Stop if target VMID already exists
+  ansible.builtin.fail:
+    msg: "VMID {{ item.item.value.vmid }} đã tồn tại cho {{ item.item.key }}"
+  loop: "{{ target_vm_stats.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.stat.exists
+
+- name: Clone VM from template
+  ansible.builtin.command:
+    argv:
+      - qm
+      - clone
+      - "{{ template_vmid | string }}"
+      - "{{ item.value.vmid | string }}"
+      - --name
+      - "{{ item.value.name }}"
+      - --full
+      - "{{ 1 if item.value.full_clone | default(true) else 0 }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: node_vms | length > 0
+
+- name: Configure NIC and MAC
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --net0
+      - "virtio={{ item.value.mac }},bridge={{ item.value.bridge | default(vms_default_bridge) }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: node_vms | length > 0
+
+- name: Set cloud-init username
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --ciuser
+      - "{{ item.value.ciuser }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.value.ciuser is defined
+
+- name: Set cloud-init password
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --cipassword
+      - "{{ item.value.cipassword }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+  when:
+    - node_vms | length > 0
+    - item.value.cipassword is defined
+
+- name: Set cloud-init IP config
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --ipconfig0
+      - "{{ item.value.ipconfig0 }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.value.ipconfig0 is defined
+
+- name: Set nameserver
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --nameserver
+      - "{{ item.value.nameserver }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.value.nameserver is defined
+
+- name: Set search domain
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --searchdomain
+      - "{{ item.value.searchdomain }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.value.searchdomain is defined
+
+- name: Set SSH public key for cloud-init
+  ansible.builtin.command:
+    argv:
+      - qm
+      - set
+      - "{{ item.value.vmid | string }}"
+      - --sshkeys
+      - "{{ proxmox_ssh_pubkey_file }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: node_vms | length > 0
+
+- name: Start cloned VMs
+  ansible.builtin.command:
+    argv:
+      - qm
+      - start
+      - "{{ item.value.vmid | string }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - node_vms | length > 0
+    - item.value.start_after_clone | default(true) | bool
+
+- name: Show final VM config
+  ansible.builtin.command:
+    argv:
+      - qm
+      - config
+      - "{{ item.value.vmid | string }}"
+  loop: "{{ node_vms | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: vm_configs
+  changed_when: false
+  when: node_vms | length > 0
+
+- name: Print final VM config
+  ansible.builtin.debug:
+    var: item.stdout_lines
+  loop: "{{ vm_configs.results | default([]) }}"
+  loop_control:
+    label: "{{ item.item.key if item.item is defined else 'vm' }}"
+  when: node_vms | length > 0

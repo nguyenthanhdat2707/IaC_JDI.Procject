@@ -4,3 +4,5 @@ pve_reserved_ram_gb: 4
 pve_ballooning_target: 80
 pve_preferred_roles:
   - worker
+
+vms: {}

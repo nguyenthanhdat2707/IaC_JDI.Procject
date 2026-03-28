@@ -1,5 +1,5 @@
 - name: Download image 
-  hosts: pve
+  hosts: pve1
   become: true
   gather_facts: false
   
