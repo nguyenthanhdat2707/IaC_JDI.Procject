@@ -1,1 +1,8 @@
+template_vmid: 9003
+pve_capacity_weight: 60
+pve_max_vm_count: 3
+pve_reserved_ram_gb: 4
+pve_ballooning_target: 80
+pve_preferred_roles:
+  - worker
 vms: {}

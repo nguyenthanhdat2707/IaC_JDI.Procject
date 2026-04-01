@@ -6,6 +6,10 @@ pve_preferred_roles:
   - control-plane
   - worker
 
+template_vmid: 9000
+
+  
+
 
 vms:
   vm01:

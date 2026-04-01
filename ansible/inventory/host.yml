@@ -3,4 +3,8 @@ all:
     proxmox:
       hosts:
         pve1:
-          ansible_host: 10.10.10.150
+          ansible_host: 192.168.122.190
+        pve2:
+          ansible_host: 192.168.122.232
+        pve3:
+          ansible_host: 192.168.122.220
