@@ -1,0 +1,1 @@
+{"Modules":[{"Key":"","Source":"","Dir":"."},{"Key":"ansible_inventory","Source":"../ansible_inventory","Dir":"../ansible_inventory"},{"Key":"vms","Source":"../proxmox_vm","Dir":"../proxmox_vm"}]}
