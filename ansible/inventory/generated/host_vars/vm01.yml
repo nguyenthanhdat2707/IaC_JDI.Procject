@@ -1,6 +1,0 @@
-"ansible_become": true
-"ansible_ssh_private_key_file": "/home/tdat/.ssh/id_ed25519"
-"ansible_user": "ubuntu"
-"k8s_role": "control_plane"
-"proxmox_vmid": 101
-"pve_node": "homelab"
