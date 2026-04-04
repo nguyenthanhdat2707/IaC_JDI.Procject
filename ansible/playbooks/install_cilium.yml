@@ -1,0 +1,8 @@
+---
+- name: Install Cilium on control plane
+  hosts: control_plane
+  gather_facts: false
+  become: true
+
+  roles:
+    - install_cilium

@@ -1,0 +1,102 @@
+---
+- name: Check if helm exists
+  ansible.builtin.stat:
+    path: /usr/local/bin/helm
+  register: helm_bin
+
+- name: Download Helm install script
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+    dest: /tmp/get_helm.sh
+    mode: "0755"
+  when: not helm_bin.stat.exists
+
+- name: Install Helm
+  ansible.builtin.command:
+    argv:
+      - /tmp/get_helm.sh
+  when: not helm_bin.stat.exists
+
+- name: Check if Cilium is already installed
+  ansible.builtin.command:
+    argv:
+      - helm
+      - status
+      - cilium
+      - -n
+      - kube-system
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: cilium_status
+  changed_when: false
+  failed_when: false
+
+- name: Add Cilium Helm repo
+  ansible.builtin.command:
+    argv:
+      - helm
+      - repo
+      - add
+      - cilium
+      - https://helm.cilium.io/
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  changed_when: false
+  when: cilium_status.rc != 0
+
+- name: Update Helm repos
+  ansible.builtin.command:
+    argv:
+      - helm
+      - repo
+      - update
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  changed_when: false
+  when: cilium_status.rc != 0
+
+- name: Install Cilium
+  ansible.builtin.command:
+    argv:
+      - helm
+      - install
+      - cilium
+      - cilium/cilium
+      - --version
+      - "{{ cilium_version }}"
+      - --namespace
+      - kube-system
+      - --create-namespace
+      - --set
+      - ipam.mode=cluster-pool
+      - --set
+      - ipam.operator.clusterPoolIPv4PodCIDRList[0]={{ cilium_cluster_pool_cidr }}
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  when: cilium_status.rc != 0
+
+- name: Wait for cilium daemonset rollout
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig=/etc/kubernetes/admin.conf
+      - -n
+      - kube-system
+      - rollout
+      - status
+      - ds/cilium
+      - --timeout=300s
+  changed_when: false
+
+- name: Wait for cilium operator rollout
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig=/etc/kubernetes/admin.conf
+      - -n
+      - kube-system
+      - rollout
+      - status
+      - deploy/cilium-operator
+      - --timeout=300s
+  changed_when: false

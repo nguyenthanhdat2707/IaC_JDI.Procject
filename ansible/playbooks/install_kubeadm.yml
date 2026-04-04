@@ -1,0 +1,7 @@
+- name: Install kubeadm
+  hosts: k8s_nodes
+  become: true
+  gather_facts: false
+
+  roles:
+    - install_kubeadm

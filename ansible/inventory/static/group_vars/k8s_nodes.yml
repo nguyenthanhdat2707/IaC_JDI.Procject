@@ -1,0 +1,22 @@
+ansible_user: ubuntu
+ansible_become: true
+ansible_connection: ssh
+ansible_ssh_private_key_file: /home/tdat/.ssh/id_ed25519
+ansible_python_interpreter: /usr/bin/python3.12
+
+k8s_minor: "v1.35"
+
+k8s_packages_prereq:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gpg
+  - containerd
+
+k8s_packages_main:
+  - kubelet
+  - kubeadm
+  - kubectl
+
+cilium_version: "1.19.2"
+cilium_cluster_pool_cidr: "10.100.0.0/16"

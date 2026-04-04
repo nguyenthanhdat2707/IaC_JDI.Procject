@@ -1,0 +1,8 @@
+---
+- name: Join workers to the Kubernetes cluster
+  hosts: workers
+  gather_facts: false
+  become: true
+
+  roles:
+    - worker_join

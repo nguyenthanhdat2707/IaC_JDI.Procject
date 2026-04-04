@@ -46,7 +46,7 @@ locals {
 }
 
 resource "local_file" "inventory_file" {
-  filename = "${var.inventory.output_dir}/10-k8s-nodes.yml"
+  filename = "${var.inventory.output_dir}/k8s-nodes.yml"
   content  = local.inventory_yaml
 }
 

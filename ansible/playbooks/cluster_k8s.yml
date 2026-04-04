@@ -1,0 +1,8 @@
+---
+- name: Initialize Kubernetes control plane
+  hosts: control_plane
+  gather_facts: false
+  become: true
+
+  roles:
+    - cluster_k8s
