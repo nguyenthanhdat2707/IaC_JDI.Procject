@@ -1,6 +1,6 @@
 proxmox = {
-  endpoint  = "https://10.10.10.150:8006/"
-  api_token = "root@pam!IaC=4697bfa9-7f8f-4cbe-a74f-08fe20f65650"
+  endpoint  = "https://proxmox.example.com:8006/"
+  api_token = "replace-me"
   insecure  = true
 }
 
@@ -14,8 +14,8 @@ cluster = {
 
   cloud_init = {
     ci_user             = "ubuntu"
-    ci_password         = "123456789"
-    ssh_public_key_file = "/home/tdat/.ssh/id_ed25519.pub"
+    ci_password         = "replace-me"
+    ssh_public_key_file = "/absolute/path/to/id_ed25519.pub"
     nameserver          = "1.1.1.1"
     searchdomain        = "lab.local"
   }
@@ -69,7 +69,4 @@ ansible = {
   group_name               = "k8s_nodes"
   control_plane_group_name = "control_plane"
   worker_group_name        = "workers"
-  ssh_user                 = "ubuntu"
-  ssh_private_key_file     = "/home/tdat/.ssh/id_ed25519"
-  become                   = true
 }

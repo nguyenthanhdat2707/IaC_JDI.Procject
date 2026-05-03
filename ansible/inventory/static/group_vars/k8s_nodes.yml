@@ -1,8 +1,17 @@
-ansible_user: ubuntu
-ansible_become: true
+---
 ansible_connection: ssh
-ansible_ssh_private_key_file: /home/tdat/.ssh/id_ed25519
-ansible_python_interpreter: /usr/bin/python3.12
+ansible_become: true
+ansible_user: "ubuntu"
+ansible_ssh_private_key_file: >-
+  {{
+    lookup('env', 'ANSIBLE_K8S_SSH_KEY')
+    | default(lookup('env', 'HOME') ~ '/.ssh/id_ed25519', true)
+  }}
+ansible_python_interpreter: >-
+  {{
+    lookup('env', 'ANSIBLE_K8S_PYTHON')
+    | default('/usr/bin/python3', true)
+  }}
 
 k8s_minor: "v1.35"
 

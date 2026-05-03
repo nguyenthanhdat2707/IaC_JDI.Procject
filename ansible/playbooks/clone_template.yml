@@ -1,4 +1,5 @@
-- name: clone from template to create VM 
+---
+- name: clone from template to create VM
   hosts: pve1
   become: true
   gather_facts: false

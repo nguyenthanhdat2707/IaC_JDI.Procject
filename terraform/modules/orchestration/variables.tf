@@ -53,8 +53,5 @@ variable "ansible" {
     group_name               = string
     control_plane_group_name = string
     worker_group_name        = string
-    ssh_user                 = string
-    ssh_private_key_file     = string
-    become                   = bool
   })
 }

@@ -1,10 +1,16 @@
+---
 proxmox_default_bridge: "vmbr0"
 proxmox_default_storage: "local-lvm"
 proxmox_snippet_storage: "local"
-controller_ssh_pubkey_file: "{{ lookup('env', 'HOME') }}/.ssh/id_ed25519.pub"
+controller_ssh_pubkey_file: >-
+  {{
+    lookup('env', 'CONTROLLER_SSH_PUBKEY_FILE')
+    | default(lookup('env', 'HOME') ~ '/.ssh/id_ed25519.pub', true)
+  }}
 proxmox_ssh_pubkey_file: "/root/.ssh/id_ed25519.pub"
 proxmox_ci_user: "ubuntu"
-img_url: "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+img_url: >-
+  https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img
 img_name: "noble-server-cloudimg-amd64.img"
 img_storage_dir: "/root/cloud-images"
 img_force_download: false
@@ -16,5 +22,4 @@ template_disk_storage: "local-lvm"
 template_ci_storage: "local-lvm"
 template_memory: 2048
 template_cores: 2
-
 template_convert_to_template: true

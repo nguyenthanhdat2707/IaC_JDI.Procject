@@ -1,5 +1,5 @@
 output "effective_nodes" {
-    value = module.orchestration.effective_nodes
+  value = module.orchestration.effective_nodes
 }
 
 output "ansible_hosts" {

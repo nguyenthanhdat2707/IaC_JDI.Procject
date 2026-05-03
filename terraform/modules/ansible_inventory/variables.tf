@@ -4,9 +4,6 @@ variable "inventory" {
     group_name          = string
     control_plane_group = string
     worker_group        = string
-    ssh_user            = string
-    ssh_private_key     = string
-    become              = bool
   })
 }
 

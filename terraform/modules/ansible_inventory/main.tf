@@ -35,12 +35,9 @@ locals {
   host_vars = {
     for name, host in var.hosts :
     name => yamlencode({
-      k8s_role                 = host.role
-      pve_node                 = host.node_name
-      proxmox_vmid             = host.vmid
-      ansible_user             = var.inventory.ssh_user
-      ansible_become           = var.inventory.become
-      ansible_ssh_private_key_file = var.inventory.ssh_private_key
+      k8s_role     = host.role
+      pve_node     = host.node_name
+      proxmox_vmid = host.vmid
     })
   }
 }

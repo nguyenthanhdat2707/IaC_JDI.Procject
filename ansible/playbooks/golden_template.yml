@@ -1,3 +1,4 @@
+---
 - name: create golden template
   hosts: pve1
   become: true

@@ -6,7 +6,8 @@ locals {
       node,
       {
         name   = name
-        bridge = coalesce(node.bridge, var.profiles[node.role].bridge)      }
+        bridge = coalesce(node.bridge, var.profiles[node.role].bridge)
+      }
     )
   }
 
@@ -60,9 +61,6 @@ module "ansible_inventory" {
     group_name          = var.ansible.group_name
     control_plane_group = var.ansible.control_plane_group_name
     worker_group        = var.ansible.worker_group_name
-    ssh_user            = var.ansible.ssh_user
-    ssh_private_key     = var.ansible.ssh_private_key_file
-    become              = var.ansible.become
   }
 
   hosts = local.ansible_hosts

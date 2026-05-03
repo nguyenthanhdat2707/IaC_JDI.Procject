@@ -2,3 +2,5 @@ ansible/inventory/generated
 *.retry
 *.tfstate
 *.tfstate.*
+.terraform/
+terraform/envs/**/*.auto.tfvars
