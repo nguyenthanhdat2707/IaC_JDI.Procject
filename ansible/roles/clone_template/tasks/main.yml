@@ -92,7 +92,7 @@
       - set
       - "{{ item.value.vmid | string }}"
       - --net0
-      - "virtio={{ item.value.mac }},bridge={{ item.value.bridge | default(vms_default_bridge) }}"
+      - "virtio={{ item.value.mac }},bridge={{ item.value.bridge | default(proxmox_default_bridge) }}"
   loop: "{{ node_vms | dict2items }}"
   loop_control:
     label: "{{ item.key }}"
@@ -220,6 +220,5 @@
   loop_control:
     label: "{{ item.item.key if item.item is defined else 'vm' }}"
   when: node_vms | length > 0
-
 
 

@@ -35,9 +35,11 @@ locals {
   host_vars = {
     for name, host in var.hosts :
     name => yamlencode({
-      k8s_role     = host.role
-      pve_node     = host.node_name
-      proxmox_vmid = host.vmid
+      k8s_role           = host.role
+      pve_node           = host.node_name
+      proxmox_vmid       = host.vmid
+      template_vmid      = host.template_vmid
+      template_node_name = host.template_node_name
     })
   }
 }

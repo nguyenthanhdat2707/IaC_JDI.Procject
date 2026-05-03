@@ -5,8 +5,10 @@ locals {
       var.profiles[node.role],
       node,
       {
-        name   = name
-        bridge = coalesce(node.bridge, var.profiles[node.role].bridge)
+        name               = name
+        bridge             = coalesce(node.bridge, var.profiles[node.role].bridge)
+        template_vmid      = var.cluster.templates[node.node_name].vmid
+        template_node_name = coalesce(var.cluster.templates[node.node_name].node_name, node.node_name)
       }
     )
   }
@@ -14,10 +16,12 @@ locals {
   ansible_hosts = {
     for name, node in local.effective_nodes :
     name => {
-      ansible_host = split("/", node.ipv4_address)[0]
-      role         = node.role
-      node_name    = node.node_name
-      vmid         = node.vmid
+      ansible_host       = split("/", node.ipv4_address)[0]
+      role               = node.role
+      node_name          = node.node_name
+      vmid               = node.vmid
+      template_vmid      = node.template_vmid
+      template_node_name = node.template_node_name
     }
   }
 }
@@ -31,8 +35,8 @@ module "vms" {
     role               = each.value.role
     vmid               = each.value.vmid
     node_name          = each.value.node_name
-    template_vmid      = var.cluster.template.vmid
-    template_node_name = var.cluster.template.node_name
+    template_vmid      = each.value.template_vmid
+    template_node_name = each.value.template_node_name
     cpu                = each.value.cpu
     memory_mb          = each.value.memory_mb
     disk_gb            = each.value.disk_gb

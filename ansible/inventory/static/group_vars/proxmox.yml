@@ -14,8 +14,6 @@ img_url: >-
 img_name: "noble-server-cloudimg-amd64.img"
 img_storage_dir: "/root/cloud-images"
 img_force_download: false
-template_vmid: 9000
-template_name: "ubuntu-cloud-template"
 img_path: "/root/cloud-images/noble-server-cloudimg-amd64.img"
 template_bridge: "vmbr0"
 template_disk_storage: "local-lvm"

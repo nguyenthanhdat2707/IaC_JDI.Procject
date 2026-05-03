@@ -3,13 +3,13 @@
 Flow chinh cua repo nay:
 
 1. Ansible `playbooks/download_image.yml`
-   Tai Ubuntu cloud image ve Proxmox host.
+   Tai Ubuntu cloud image ve cac Proxmox host.
 
 2. Ansible `playbooks/golden_template.yml`
-   Tao mot VM base tu cloud image, gan cloud-init drive, roi convert VM do thanh Proxmox template.
+   Tao VM base tu cloud image tren tung Proxmox node, gan cloud-init drive, roi convert thanh template rieng cho node do.
 
 3. Terraform `terraform/envs/nonprod/dev`
-   Clone VM tu template Proxmox vua tao, gan CPU/RAM/disk/network/cloud-init, va generate inventory cho Ansible.
+   Clone VM tu template cua dung Proxmox node, gan CPU/RAM/disk/network/cloud-init, va generate inventory cho Ansible.
 
 4. Ansible `playbooks/install_kubeadm.yml`
    Cai `containerd`, `kubelet`, `kubeadm`, `kubectl` tren tat ca node.
@@ -27,3 +27,5 @@ Ghi chu:
 
 - `clone_template.yml` co trong repo nhung chi la nhanh clone thu cong bang Ansible, khong phai flow chinh hien tai.
 - Flow chinh hien tai la: `download image -> golden template -> terraform provision -> kubeadm init/join -> cilium`.
+- Voi nhieu Proxmox node, khai bao template theo node trong `cluster.templates`, vi moi node co the co template VMID rieng.
+- Terraform hien dung mot Proxmox API endpoint, nen gia dinh cac PVE node nam trong cung Proxmox cluster. Neu la cac PVE standalone rieng le, can tach provider endpoint/token theo tung node.

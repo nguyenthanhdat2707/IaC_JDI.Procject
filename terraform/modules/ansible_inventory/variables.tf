@@ -9,9 +9,11 @@ variable "inventory" {
 
 variable "hosts" {
   type = map(object({
-    ansible_host = string
-    role         = string
-    node_name    = string
-    vmid         = number
+    ansible_host       = string
+    role               = string
+    node_name          = string
+    vmid               = number
+    template_vmid      = number
+    template_node_name = string
   }))
 }

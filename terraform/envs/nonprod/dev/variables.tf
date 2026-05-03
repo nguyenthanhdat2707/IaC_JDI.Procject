@@ -13,10 +13,10 @@ variable "cluster" {
   type = object({
     name = string
 
-    template = object({
+    templates = map(object({
       vmid      = number
-      node_name = string
-    })
+      node_name = optional(string)
+    }))
 
     cloud_init = object({
       ci_user             = string

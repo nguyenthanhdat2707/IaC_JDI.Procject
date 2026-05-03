@@ -2,7 +2,7 @@ resource "proxmox_virtual_environment_vm" "this" {
   name      = var.vm_spec.name
   node_name = var.vm_spec.node_name
   vm_id     = var.vm_spec.vmid
-  started   = false
+  started   = true
   on_boot   = true
 
   clone {

@@ -1,6 +1,6 @@
 ---
 - name: Download image
-  hosts: pve1
+  hosts: proxmox
   become: true
   gather_facts: false
 

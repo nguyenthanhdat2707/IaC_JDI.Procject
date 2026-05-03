@@ -1,15 +1,16 @@
 proxmox = {
-  endpoint  = "https://proxmox.example.com:8006/"
-  api_token = "replace-me"
+  endpoint  = "https://10.10.10.150:8006/"
+  api_token = "root@pam!IaC=replace-me"
   insecure  = true
 }
 
 cluster = {
   name = "lab-cluster-a"
 
-  template = {
-    vmid      = 9000
-    node_name = "homelab"
+  templates = {
+    homelab = {
+      vmid = 9000
+    }
   }
 
   cloud_init = {
@@ -34,14 +35,14 @@ profiles = {
   control_plane = {
     cpu       = 2
     memory_mb = 4096
-    disk_gb   = 16
+    disk_gb   = 30
     bridge    = "vmbr0"
   }
 
   worker = {
     cpu       = 2
     memory_mb = 4096
-    disk_gb   = 16
+    disk_gb   = 30
     bridge    = "vmbr0"
   }
 }
@@ -51,7 +52,7 @@ nodes = {
     role         = "control_plane"
     vmid         = 101
     node_name    = "homelab"
-    ipv4_address = "10.10.10.11/24"
+    ipv4_address = "10.10.10.151/24"
     ipv4_gateway = "10.10.10.1"
   }
 
@@ -59,7 +60,7 @@ nodes = {
     role         = "worker"
     vmid         = 102
     node_name    = "homelab"
-    ipv4_address = "10.10.10.12/24"
+    ipv4_address = "10.10.10.152/24"
     ipv4_gateway = "10.10.10.1"
   }
 }

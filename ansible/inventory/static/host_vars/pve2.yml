@@ -1,4 +1,6 @@
 ---
+template_vmid: 9001
+template_name: "ubuntu-cloud-template-pve2"
 pve_capacity_weight: 60
 pve_max_vm_count: 3
 pve_reserved_ram_gb: 4
@@ -6,4 +8,15 @@ pve_ballooning_target: 80
 pve_preferred_roles:
   - worker
 
-vms: {}
+vms:
+  vm02:
+    vmid: 102
+    name: "ubuntu-noble-vm02"
+    bridge: "vmbr0"
+    mac: "52:54:00:12:34:57"
+    ciuser: "ubuntu"
+    ipconfig0: "ip=192.168.122.102/24,gw=192.168.122.1"
+    nameserver: "1.1.1.1"
+    searchdomain: "lab.local"
+    full_clone: true
+    start_after_clone: true

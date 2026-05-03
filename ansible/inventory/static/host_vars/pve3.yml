@@ -1,2 +1,22 @@
 ---
-vms: {}
+template_vmid: 9000
+template_name: "ubuntu-cloud-template-pve3"
+pve_capacity_weight: 60
+pve_max_vm_count: 3
+pve_reserved_ram_gb: 4
+pve_ballooning_target: 80
+pve_preferred_roles:
+  - worker
+
+vms:
+  vm03:
+    vmid: 103
+    name: "ubuntu-noble-vm03"
+    bridge: "vmbr0"
+    mac: "52:54:00:12:34:58"
+    ciuser: "ubuntu"
+    ipconfig0: "ip=192.168.122.103/24,gw=192.168.122.1"
+    nameserver: "1.1.1.1"
+    searchdomain: "lab.local"
+    full_clone: true
+    start_after_clone: true

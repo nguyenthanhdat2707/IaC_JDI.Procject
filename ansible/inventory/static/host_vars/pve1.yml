@@ -1,4 +1,6 @@
 ---
+template_vmid: 9000
+template_name: "ubuntu-cloud-template-homelab"
 pve_capacity_weight: 100
 pve_max_vm_count: 8
 pve_reserved_ram_gb: 6
@@ -13,19 +15,18 @@ vms:
     bridge: "vmbr0"
     mac: "52:54:00:12:34:56"
     ciuser: "ubuntu"
-    ipconfig0: "ip=10.10.10.11/24,gw=10.10.10.1"
+    ipconfig0: "ip=10.10.10.151/24,gw=10.10.10.1"
     nameserver: "1.1.1.1"
     searchdomain: "lab.local"
     full_clone: true
     start_after_clone: true
-
   vm02:
     vmid: 102
     name: "ubuntu-noble-vm02"
     bridge: "vmbr0"
     mac: "52:54:00:12:34:57"
     ciuser: "ubuntu"
-    ipconfig0: "ip=10.10.10.12/24,gw=10.10.10.1"
+    ipconfig0: "ip=10.10.10.152/24,gw=10.10.10.1"
     nameserver: "1.1.1.1"
     searchdomain: "lab.local"
     full_clone: true
